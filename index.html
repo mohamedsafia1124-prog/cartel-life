@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كارتل لايف | Cartel Life RP</title>
+    <!-- استدعاء خطوط جوجل وأيقونات -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-gold: #d4af37;
+            --primary-gold-light: #f3e5ab;
+            --dark-bg: #040406;
+            --card-bg: rgba(14, 14, 18, 0.88);
+            --border-color: rgba(212, 175, 55, 0.25);
+            --text-light: #f1f1f5;
+            --text-muted: #94a3b8;
+            --discord-color: #5865F2;
+            --discord-hover: #4752c4;
+            --success-color: #22c55e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.07) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(88, 101, 242, 0.06) 0%, transparent 40%),
+                var(--dark-bg);
+            overflow-x: hidden;
+        }
+
+        /* ----- شاشة التحميل (Loader) ----- */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #030304; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        #loader img { width: 130px; animation: pulseLoader 2s infinite ease-in-out; margin-bottom: 25px; filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.5)); }
+        .spinner {
+            width: 45px; height: 45px; border: 3px solid rgba(212, 175, 55, 0.15);
+            border-top: 3px solid var(--primary-gold); border-radius: 50%;
+            animation: spin 0.9s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+        }
+        @keyframes pulseLoader { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.08); opacity: 1; filter: drop-shadow(0 0 30px var(--primary-gold)); } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* ----- الناف بار العصري ----- */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 18px 6%; background: rgba(4, 4, 6, 0.92);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            position: fixed; width: 100%; top: 0; z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .nav-logo { font-size: 24px; font-weight: 900; color: var(--primary-gold); letter-spacing: 1.5px; text-transform: uppercase; text-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+        .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+        .nav-links a { color: var(--text-light); text-decoration: none; font-size: 14px; font-weight: 600; transition: color 0.3s ease; }
+        .nav-links a:hover { color: var(--primary-gold); }
+        .discord-nav { 
+            background: var(--discord-color); padding: 8px 16px; border-radius: 8px; color: #fff !important; 
+            transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(88, 101, 242, 0.3);
+        }
+        .discord-nav:hover { background: var(--discord-hover); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(88, 101, 242, 0.4); }
+
+        /* ----- الواجهة الرئيسية (Hero Section) ----- */
+        .hero { 
+            min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            text-align: center; padding: 130px 20px 60px; position: relative; 
+        }
+        .hero img { 
+            width: 300px; filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 30px rgba(212, 175, 55, 0.3)); 
+            animation: float 4s ease-in-out infinite; margin-bottom: 25px; 
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+        
+        .hero h1 { font-size: 56px; font-weight: 900; letter-spacing: 2px; color: #fff; margin-bottom: 15px; text-shadow: 0 4px 25px rgba(0,0,0,0.9); }
+        .hero h1 span { color: var(--primary-gold); }
+        .hero p { font-size: 18px; color: var(--text-muted); margin-bottom: 35px; max-width: 680px; line-height: 1.7; }
+        
+        .hero-buttons { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; align-items: center; }
+        
+        .btn-play { 
+            display: inline-flex; align-items: center; gap: 10px; padding: 14px 32px; font-size: 16px; font-weight: 700; 
+            border-radius: 8px; text-decoration: none; transition: all 0.3s ease; background: var(--primary-gold); 
+            color: #040406; box-shadow: 0 4px 20px rgba(212, 175, 55, 0.35); 
+        }
+        .btn-play:hover { transform: translateY(-3px); background: var(--primary-gold-light); box-shadow: 0 6px 25px rgba(212, 175, 55, 0.55); }
+        
+        .btn-copy-ip {
+            display: inline-flex; align-items: center; gap: 10px; padding: 14px 28px; font-size: 16px; font-weight: 700;
+            border-radius: 8px; text-decoration: none; transition: all 0.3s ease; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color); color: var(--text-light); cursor: pointer; font-family: 'Cairo', sans-serif;
+        }
+        .btn-copy-ip:hover { background: rgba(212, 175, 55, 0.15); border-color: var(--primary-gold); color: var(--primary-gold); transform: translateY(-3px); }
+
+        /* ----- شريط الحالة التفاعلي الحي ----- */
+        .status-bar { 
+            background: var(--card-bg); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); 
+            padding: 25px 20px; display: flex; justify-content: center; gap: 60px; flex-wrap: wrap; 
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); 
+        }
+        .status-item { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; color: var(--text-light); }
+        .status-item i { font-size: 22px; color: var(--primary-gold); }
+        
+        .live-dot {
+            width: 10px; height: 10px; background-color: var(--success-color); border-radius: 50%;
+            display: inline-block; box-shadow: 0 0 10px var(--success-color); animation: livePulse 1.5s infinite;
+        }
+        @keyframes livePulse { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }
+
+        /* ----- الأقسام العامة ----- */
+        section { padding: 100px 6%; }
+        .section-title { 
+            text-align: center; font-size: 38px; font-weight: 900; color: #fff; margin-bottom: 50px; 
+            position: relative; text-transform: uppercase; letter-spacing: 1px; 
+        }
+        .section-title span { color: var(--primary-gold); }
+        .section-title::after { 
+            content: ''; display: block; width: 60px; height: 3px; background: var(--primary-gold); 
+            margin: 12px auto 0; border-radius: 2px; box-shadow: 0 0 10px var(--primary-gold); 
+        }
+
+        .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* ----- 1. قصة السيرفر ----- */
+        .story-container {
+            max-width: 900px; margin: 0 auto; background: var(--card-bg);
+            border: 1px solid var(--border-color); border-radius: 20px; padding: 40px;
+            backdrop-filter: blur(20px); box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            line-height: 1.9; font-size: 17px; color: var(--text-muted); position: relative;
+        }
+        .story-container p { margin-bottom: 20px; }
+        .story-container p:last-child { margin-bottom: 0; }
+        .story-highlight { color: var(--primary-gold); font-weight: 700; }
+
+        /* ----- 2. Hall of Fame (قاعة الشرف) ----- */
+        .hof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px; max-width: 1000px; margin: 0 auto; }
+        .hof-card {
+            background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 30px 20px;
+            text-align: center; position: relative; overflow: hidden; transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+        .hof-card:hover { transform: translateY(-8px); border-color: var(--primary-gold); box-shadow: 0 15px 35px rgba(212, 175, 55, 0.2); }
+        .hof-badge { position: absolute; top: 15px; left: 15px; background: rgba(212, 175, 55, 0.15); color: var(--primary-gold); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid var(--border-color); }
+        .hof-avatar { width: 90px; height: 90px; border-radius: 50%; border: 3px solid var(--primary-gold); object-fit: cover; margin: 15px auto 20px; box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); }
+        .hof-card h3 { font-size: 20px; color: #fff; margin-bottom: 5px; font-weight: 700; }
+        .hof-card p { font-size: 14px; color: var(--text-muted); }
+
+        /* ----- 3. العصابات والمنظمات (مع زر الانتقال إلى التوظيف) ----- */
+        .gangs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; max-width: 1000px; margin: 0 auto; }
+        .gang-card {
+            background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 30px;
+            text-align: center; position: relative; transition: all 0.3s ease; display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .gang-card:hover { transform: translateY(-8px); border-color: var(--primary-gold); box-shadow: 0 15px 35px rgba(0,0,0,0.6); }
+        .gang-icon { font-size: 50px; color: var(--primary-gold); margin-bottom: 20px; }
+        .gang-card h3 { font-size: 22px; color: #fff; margin-bottom: 10px; font-weight: 700; }
+        .gang-card p { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px; }
+        
+        .gang-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 15px; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 15px; flex-wrap: wrap; gap: 10px; }
+        .gang-tag { display: inline-block; background: rgba(212, 175, 55, 0.1); color: var(--primary-gold); padding: 5px 12px; border-radius: 6px; font-weight: 700; font-size: 12px; border: 1px solid var(--border-color); }
+        
+        .btn-apply-gang {
+            background: var(--discord-color); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 8px;
+            font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s ease;
+        }
+        .btn-apply-gang:hover { background: var(--discord-hover); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(88, 101, 242, 0.4); }
+
+        /* ----- قوانين السيرفر (دستور المدينة) ----- */
+        .message-container { 
+            max-width: 950px; margin: 0 auto; background: var(--card-bg); 
+            border: 1px solid var(--border-color); border-radius: 20px; padding: 45px; 
+            backdrop-filter: blur(20px); box-shadow: 0 20px 40px rgba(0,0,0,0.5); 
+            position: relative; overflow: hidden;
+        }
+        .message-container::before { content: ''; position: absolute; top: 0; right: 0; width: 4px; height: 100%; background: var(--primary-gold); }
+
+        .message-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.06); padding-bottom: 20px; margin-bottom: 25px; flex-wrap: wrap; gap: 10px; }
+        .message-header h3 { font-size: 22px; color: var(--primary-gold); display: flex; align-items: center; gap: 12px; font-weight: 700; }
+        .message-header span { font-size: 13px; color: var(--text-muted); background: rgba(255, 255, 255, 0.03); padding: 5px 12px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.05); }
+
+        .message-preview { font-size: 17px; line-height: 1.9; color: var(--text-muted); margin-bottom: 30px; }
+        
+        .btn-toggle-msg {
+            background: rgba(212, 175, 55, 0.1); border: 1px solid var(--primary-gold); color: var(--primary-gold);
+            padding: 12px 30px; font-size: 15px; font-weight: 700; border-radius: 10px; cursor: pointer;
+            transition: all 0.3s ease; font-family: 'Cairo', sans-serif; display: flex; align-items: center; gap: 10px; margin: 0 auto;
+        }
+        .btn-toggle-msg:hover { background: var(--primary-gold); color: #040406; box-shadow: 0 5px 20px rgba(212, 175, 55, 0.3); transform: translateY(-2px); }
+
+        .full-message-content { display: none; margin-top: 35px; border-top: 1px dashed rgba(255, 255, 255, 0.1); padding-top: 30px; animation: fadeIn 0.5s ease; }
+        .full-message-content.show { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .rule-group { margin-bottom: 35px; background: rgba(0, 0, 0, 0.25); padding: 25px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.03); }
+        .rule-group h4 { font-size: 19px; color: var(--primary-gold); margin-bottom: 18px; display: flex; align-items: center; gap: 12px; font-weight: 700; }
+        .rules-list li { font-size: 16px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); list-style-type: none; line-height: 1.7; color: #cbd5e1; display: flex; align-items: flex-start; gap: 10px; }
+        .rules-list li:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .rules-list li i { color: var(--primary-gold); margin-top: 5px; font-size: 14px; }
+
+        /* ----- المتجر (ينقل ديسكورد) ----- */
+        .store-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; max-width: 1000px; margin: 0 auto; }
+        .store-item { 
+            background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; 
+            padding: 35px 25px; text-align: center; transition: all 0.3s ease; backdrop-filter: blur(15px);
+            position: relative; overflow: hidden;
+        }
+        .store-item:hover { border-color: var(--primary-gold); transform: translateY(-8px); box-shadow: 0 20px 40px rgba(212, 175, 55, 0.15); }
+        .store-item h3 { font-size: 22px; color: #fff; font-weight: 700; margin-bottom: 10px; }
+        .store-price { font-size: 38px; color: var(--primary-gold); font-weight: 900; margin: 15px 0; text-shadow: 0 0 15px rgba(212, 175, 55, 0.2); }
+        .store-item p { color: var(--text-muted); margin-bottom: 25px; font-size: 15px; line-height: 1.6; }
+        .store-item .btn-play { width: 100%; justify-content: center; }
+
+        footer { text-align: center; padding: 40px 20px; background: #030304; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 14px; position: relative; }
+
+        /* ----- كارت صاحب السيرفر (في أقصى اليمين بالأسفل تماماً) ----- */
+        #ownerBadgeFooter {
+            position: fixed; bottom: 25px; right: 25px; z-index: 999;
+            background: rgba(14, 14, 18, 0.92); border: 1px solid var(--primary-gold);
+            padding: 10px 18px; border-radius: 12px; display: flex; align-items: center; gap: 12px;
+            backdrop-filter: blur(15px); box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            animation: fadeIn 0.5s ease;
+        }
+        #ownerBadgeFooter img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--primary-gold); object-fit: cover; }
+        .owner-info h5 { font-size: 12px; color: var(--text-muted); }
+        .owner-info h4 { font-size: 15px; color: var(--primary-gold); font-weight: 700; }
+
+        /* ----- أداة الذكاء الاصطناعي (على اليسار) ----- */
+        #aiChatWidget {
+            position: fixed; bottom: 25px; left: 25px; z-index: 1000; font-family: 'Cairo', sans-serif;
+        }
+        #aiChatToggleBtn {
+            background-color: var(--primary-gold); color: #040406; border: none; width: 55px; height: 55px;
+            border-radius: 50%; cursor: pointer; font-size: 22px; box-shadow: 0 5px 25px rgba(212, 175, 55, 0.5);
+            display: flex; align-items: center; justify-content: center; transition: transform 0.3s ease;
+        }
+        #aiChatToggleBtn:hover { transform: scale(1.1); }
+        
+        #aiChatBox {
+            position: absolute; bottom: 70px; left: 0; width: 330px; height: 440px;
+            background: rgba(12, 12, 16, 0.96); border: 1px solid var(--border-color); border-radius: 16px;
+            display: none; flex-direction: column; backdrop-filter: blur(20px); box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+            overflow: hidden; animation: fadeIn 0.3s ease;
+        }
+        #aiChatBox.open { display: flex; }
+        
+        .ai-header { background: rgba(212, 175, 55, 0.12); padding: 12px 15px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .ai-header h4 { color: var(--primary-gold); font-size: 15px; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+        .ai-close { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 16px; }
+        .ai-close:hover { color: #fff; }
+        
+        .ai-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+        .ai-msg { padding: 10px 14px; border-radius: 10px; max-width: 85%; line-height: 1.5; }
+        .ai-msg.bot { background: rgba(255, 255, 255, 0.05); color: var(--text-light); align-self: flex-start; border: 1px solid rgba(255, 255, 255, 0.05); }
+        .ai-msg.user { background: var(--primary-gold); color: #040406; align-self: flex-end; font-weight: 600; }
+        
+        .ai-input-area { padding: 10px; border-top: 1px solid var(--border-color); display: flex; gap: 8px; background: rgba(0,0,0,0.3); }
+        .ai-input-area input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 8px; color: #fff; font-family: 'Cairo', sans-serif; font-size: 13px; outline: none; }
+        .ai-input-area input:focus { border-color: var(--primary-gold); }
+        .ai-input-area button { background: var(--primary-gold); border: none; color: #040406; padding: 0 14px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: background 0.2s; }
+        .ai-input-area button:hover { background: var(--primary-gold-light); }
+
+        /* ----- إشعار النسخ المنبثق (Toast) ----- */
+        #copyToast {
+            visibility: hidden; min-width: 220px; background-color: var(--primary-gold); color: #040406;
+            text-align: center; border-radius: 8px; padding: 12px; position: fixed; z-index: 2000;
+            left: 50%; bottom: 30px; transform: translateX(-50%); font-weight: 700; font-size: 15px;
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4); transition: opacity 0.3s, visibility 0.3s;
+        }
+        #copyToast.show { visibility: visible; opacity: 1; }
+
+        /* ----- زر العودة للأعلى ----- */
+        #scrollTopBtn {
+            display: none; position: fixed; bottom: 90px; left: 25px; z-index: 99; font-size: 18px;
+            border: none; outline: none; background-color: var(--primary-gold); color: #040406;
+            cursor: pointer; padding: 0; border-radius: 50%; width: 48px; height: 48px;
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4); transition: all 0.3s ease;
+            align-items: center; justify-content: center;
+        }
+        #scrollTopBtn:hover { background-color: #fff; transform: scale(1.1); box-shadow: 0 8px 25px rgba(255, 255, 255, 0.5); }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة التحميل -->
+    <div id="loader">
+        <img src="https://i.postimg.cc/HxLB6dmL/Comp-1-2.gif" alt="جاري التحميل">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- إشعار نسخ الأيبي -->
+    <div id="copyToast"><i class="fa-solid fa-check-circle"></i> تم نسخ عنوان السيرفر بنجاح!</div>
+
+    <!-- الناف بار -->
+    <nav>
+        <div class="nav-logo">Cartel Life</div>
+        <div class="nav-links">
+            <a href="#hero">الرئيسية</a>
+            <a href="#story">قصة السيرفر</a>
+            <a href="#hof">اصحاب السيرفر</a>
+            <a href="#gangs">العصابات والعساكر</a>
+            <a href="#store">المتجر</a>
+            <a href="#rules">قوانين السيرفر</a>
+            <a href="https://discord.gg/367" target="_blank" class="discord-nav"><i class="fa-brands fa-discord"></i> ديسكورد</a>
+        </div>
+    </nav>
+
+    <!-- الواجهة الرئيسية -->
+    <div class="hero" id="hero">
+        <img src="https://i.postimg.cc/HxLB6dmL/Comp-1-2.gif" alt="شعار كارتل لايف">
+        <h1>كارتل <span>لايف</span></h1>
+        <p>المدينة لا ترحم الضعفاء. ابنِ إمبراطوريتك تحت إشراف النخبة، وافرض سيطرتك المطلقة في أقوى سيرفرات الحياة الواقعية.</p>
+        <div class="hero-buttons">
+            <a href="fivem://connect/play.cartelliferp.com" class="btn-play"><i class="fa-solid fa-gamepad"></i> العب الآن</a>
+            <button class="btn-copy-ip" onclick="copyServerIP()"><i class="fa-solid fa-copy"></i> نسخ الأيبي</button>
+        </div>
+    </div>
+
+    <!-- شريط الحالة التفاعلي الحي -->
+    <div class="status-bar reveal">
+        <div class="status-item"><span class="live-dot"></span> الحالة: متصل الآن</div>
+        <div class="status-item"><i class="fa-solid fa-users"></i> المواطنين: 0/64</div>
+        <div class="status-item"><i class="fa-solid fa-building-shield"></i> قطاع الشرطة: مفتوح</div>
+        <div class="status-item"><i class="fa-solid fa-truck-medical"></i> قطاع الإسعاف: مفتوح</div>
+    </div>
+
+    <!-- 1. قصة السيرفر -->
+    <section id="story">
+        <h2 class="section-title reveal">قصة <span>السيرفر</span></h2>
+        <div class="story-container reveal">
+            <p>في أعماق ولاية تعج بالفساد والصراعات الخفية، وُلِد اسم <span class="story-highlight">كارتل لايف (Cartel Life)</span> من بين ركام الحروب التجارية وعصابات الشوارع. لم تكن المدينة مجرد مكان للعيش، بل كانت حلبة صراع واسعة لمن يملك الجرأة لفرض قانونه الخاص.</p>
+            <p>تحت قيادة المؤسس الأسطوري <span class="story-highlight">Abo M7md</span>، تحولت الموانئ والشوارع الخلفية إلى إمبراطورية اقتصادية وعسكرية متكاملة. هنا، لا يكفي أن تكون غنياً، بل عليك أن تعرف كيف تحمي مالك ونفوذك من طمع الخصوم.</p>
+            <p>اختر طريقك بعناية؛ هل ستكون فرداً في الأجهزة الأمنية لحماية النظام، أم ستنضم إلى أباطرة الجريمة المنظمة؟ القصة تبدأ هنا، وتاريخ المدينة يُكتب بيديك أنت وحدك.</p>
+        </div>
+    </section>
+
+    <!-- 2. Hall of Fame (قاعة الشرف) -->
+    <section id="hof">
+        <h2 class="section-title reveal">اصحاب السيرفر<span></span></h2>
+        <div class="hof-grid reveal">
+            <div class="hof-card">
+                <span class="hof-badge">ابو محمد</span>
+                <img src="Comp_1_2.jpg" alt="Abo M7md" class="hof-avatar">
+                <h3>صاحب السيرفر</h3>
+                <p\>صاحب سيرفر كارتل لايف</p>
+            </div>
+            <div class="hof-card">
+                <span class="hof-badge">امير</span>
+                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" alt="Commander" class="hof-avatar">
+                <h3>امير</h3>
+                <h3>نائب صاحب السيرفر</h3>
+            </div>
+            <div class="hof-card">
+                <span class="hof-badge">عمري ديب</span>
+                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" alt="Commander" class="hof-avatar">
+                <h3>عمري ديب</h3>
+                <h3>نائب صاحب السيرفر</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. العصابات والمنظمات (مع أزرار الانتقال الفوري للديسكورد والتقديم) -->
+    <section id="gangs">
+        <h2 class="section-title reveal">العصابات <span>والمنظمات</span></h2>
+        <div class="gangs-grid reveal">
+            <div class="gang-card">
+                <div>
+                    <i class="fa-solid fa-skull-crossbones gang-icon"></i>
+                    <h3>عصابه الكارتل</h3>
+                    <p>المنظمة الأقوى والأكثر شراسة في تهريب السلاح والسيطرة على مقدرات الميناء التجاري.</p>
+                </div>
+                <div class="gang-footer">
+                    <span class="gang-tag">نفوذ علوي</span>
+                    <a href="https://discord.gg/367" target="_blank" class="btn-apply-gang"><i class="fa-solid fa-arrow-up-right-from-square"></i> الانتقال إلى التوظيف</a>
+                </div>
+            </div>
+
+            <div class="gang-card">
+                <div>
+                    <i class="fa-solid fa-user-ninja gang-icon"></i>
+                    <h3>بلاك ماركت</h3>
+                    <p>مجموعة محترفة في عمليات السطو المنظم وتأمين الطرق الخارجية بحرفية تامة.</p>
+                </div>
+                <div class="gang-footer">
+                    <span class="gang-tag">تكتيك وعمليات</span>
+                    <a href="https://discord.gg/367" target="_blank" class="btn-apply-gang"><i class="fa-solid fa-arrow-up-right-from-square"></i> الانتقال إلى التوظيف</a>
+                </div>
+            </div>
+
+            <div class="gang-card">
+                <div>
+                    <i class="fa-solid fa-shield-halved gang-icon"></i>
+                    <h3>بلاك ليست</h3>
+                    <p>الدرع الحصين لحماية القانون وتطبيق العدالة في وجه كل من يحاول العبث بأمن المواطنين.</p>
+                </div>
+                <div class="gang-footer">
+                    <span class="gang-tag">سلطة رسمية</span>
+                    <a href="https://discord.gg/367" target="_blank" class="btn-apply-gang"><i class="fa-solid fa-arrow-up-right-from-square"></i> الانتقال إلى التوظيف</a>
+                </div>
+            </div>
+            <div class="gang-card">
+                <div>
+                    <i class="fa-solid fa-shield-halved gang-icon"></i>
+                    <h3>ريد ايجلز</h3>
+                    <p>الدرع الحصين لحماية القانون وتطبيق العدالة في وجه كل من يحاول العبث بأمن المواطنين.</p>
+                </div>
+                <div class="gang-footer">
+                    <span class="gang-tag">سلطة رسمية</span>
+                    <a href="https://discord.gg/367" target="_blank" class="btn-apply-gang"><i class="fa-solid fa-arrow-up-right-from-square"></i> الانتقال إلى التوظيف</a>
+                </div>
+            </div>
+            <div class="gang-card">
+                <div>
+                    <i class="fa-solid fa-shield-halved gang-icon"></i>
+                    <h3>وزاره الداخليه</h3>
+                    <p>الدرع الحصين لحماية القانون وتطبيق العدالة في وجه كل من يحاول العبث بأمن المواطنين.</p>
+                </div>
+                <div class="gang-footer">
+                    <span class="gang-tag">سلطة رسمية</span>
+                    <a href="https://discord.gg/367" target="_blank" class="btn-apply-gang"><i class="fa-solid fa-arrow-up-right-from-square"></i> الانتقال إلى التوظيف</a>
+                </div>
+            </div>
+            <div class="gang-card">
+                <div>
+                    <i class="fa-solid fa-shield-halved gang-icon"></i>
+                    <h3>وزاره الصحه</h3>
+                    <p>الدرع الحصين لحماية القانون وتطبيق العدالة في وجه كل من يحاول العبث بأمن المواطنين.</p>
+                </div>
+                <div class="gang-footer">
+                    <span class="gang-tag">سلطة رسمية</span>
+                    <a href="https://discord.gg/367" target="_blank" class="btn-apply-gang"><i class="fa-solid fa-arrow-up-right-from-square"></i> الانتقال إلى التوظيف</a>
+                </div>
+            </div>
+            <div class="gang-card">
+                <div>
+                    <i class="fa-solid fa-shield-halved gang-icon"></i>
+                    <h3>وزراه الدفاع</h3>
+                    <p>الدرع الحصين لحماية القانون وتطبيق العدالة في وجه كل من يحاول العبث بأمن المواطنين.</p>
+                </div>
+                <div class="gang-footer">
+                    <span class="gang-tag">سلطة رسمية</span>
+                    <a href="https://discord.gg/367" target="_blank" class="btn-apply-gang"><i class="fa-solid fa-arrow-up-right-from-square"></i> الانتقال إلى التوظيف</a>
+                </div>
+            </div>
+            <div class="gang-card">
+                <div>
+                    <i class="fa-solid fa-shield-halved gang-icon"></i>
+                    <h3>المباحث العامه</h3>
+                    <p>الدرع الحصين لحماية القانون وتطبيق العدالة في وجه كل من يحاول العبث بأمن المواطنين.</p>
+                </div>
+                <div class="gang-footer">
+                    <span class="gang-tag">سلطة رسمية</span>
+                    <a href="https://discord.gg/367" target="_blank" class="btn-apply-gang"><i class="fa-solid fa-arrow-up-right-from-square"></i> الانتقال إلى التوظيف</a>
+                </div>
+            </div>
+            <div class="gang-card">
+                <div>
+                    <i class="fa-solid fa-shield-halved gang-icon"></i>
+                    <h3>الامن الوقائي</h3>
+                    <p>الدرع الحصين لحماية القانون وتطبيق العدالة في وجه كل من يحاول العبث بأمن المواطنين.</p>
+                </div>
+                <div class="gang-footer">
+                    <span class="gang-tag">سلطة رسمية</span>
+                    <a href="https://discord.gg/367" target="_blank" class="btn-apply-gang"><i class="fa-solid fa-arrow-up-right-from-square"></i> الانتقال إلى التوظيف</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- المتجر 🛒 -->
+    <section id="store">
+        <h2 class="section-title reveal">السوق <span>السوداء (المتجر 🛒)</span></h2>
+        <div class="store-grid reveal">
+            <div class="store-item">
+                <h3>حزمة البداية</h3>
+                <div class="store-price">10$</div>
+                <p>سيارة كلاسيكية فاخرة + 50 ألف دولار كاش + رتبة مميزة في المجتمع</p>
+                <a href="https://discord.gg/cartellife" target="_blank" class="btn-play">شراء الآن</a>
+            </div>
+            <div class="store-item" style="border-color: var(--primary-gold);">
+                <h3>زعيم المافيا</h3>
+                <div class="store-price">35$</div>
+                <p>سيارتين مدرعة مصفحة + 250 ألف دولار + أسلحة مخصصة وحصرية</p>
+                <a href="https://discord.gg/cartellife" target="_blank" class="btn-play">شراء الآن</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- قوانين السيرفر (دستور المدينة) -->
+    <section id="rules">
+        <h2 class="section-title reveal">قوانين <span>السيرفر</span></h2>
+        <div class="message-container reveal">
+            <div class="message-header">
+                <h3><i class="fa-solid fa-envelope-open-text"></i> رسالة أمنية هامة من قيادة الكارتل</h3>
+                <span>إلى كافة المواطنين والوافدين الجدد</span>
+            </div>
+            
+            <p class="message-preview">
+                أيها المواطن، قبل أن تخطو قدمك في شوارع كارتل لايف، عليك أن تعلم أن هذه المدينة تحكمها قوانين صارمة تحت إشراف المؤسس <strong style="color:var(--primary-gold)">Abo M7md</strong>. لقد تم تدوين دستور وقوانين المدينة أدناه ليشمل كافة القواعد الخاصة بالعصابات، الوزارات، والإدارة.
+            </p>
+
+            <!-- زر فتح/إغلاق الرسالة الطويلة -->
+            <button class="btn-toggle-msg" id="toggleMsgBtn" onclick="toggleMessage()">
+                <i class="fa-solid fa-book-open" id="btnIcon"></i> قراءة القوانين الكاملة
+            </button>
+
+            <!-- محتوى القوانين المطول -->
+            <div class="full-message-content" id="fullMessage">
+                
+                <!-- 1. قوانين العصابات -->
+                <div class="rule-group">
+                    <h4><i class="fa-solid fa-skull-crossbones"></i> أولاً: قوانين العصابات والمافيا</h4>
+                    <ul class="rules-list">
+                        <li><i class="fa-solid fa-chevron-left"></i> <div><strong>الحد الأقصى للأعضاء:</strong> يُمنع تواجد أكثر من العدد المسموح به للعصابة الواحدة في السيناريو الواحد.</div></li>
+                        <li><i class="fa-solid fa-chevron-left"></i> <div><strong>المقرات الرئيسية:</strong> يحظر الهجوم العشوائي على مقرات العصابات الأخرى بدون إعلان حرب رسمي وموافقة مسبقة.</div></li>
+                        <li><i class="fa-solid fa-chevron-left"></i> <div><strong>الحروب والخطف:</strong> أي عملية خطف تتطلب سبباً درامياً حقيقياً (Roleplay) وتمنع تماماً في المناطق الآمنة.</div></li>
+                    </ul>
+                </div>
+
+                <!-- 2. قوانين الوزارات والجهات الحكومية -->
+                <div class="rule-group">
+                    <h4><i class="fa-solid fa-building-columns"></i> ثانياً: قوانين الوزارات والجهات الحكومية</h4>
+                    <ul class="rules-list">
+                        <li><i class="fa-solid fa-chevron-left"></i> <div><strong>قطاع الشرطة (LSPD):</strong> التعامل باحترافية تامة، ويحظر استخدام القوة المفرطة إلا ضد المقاومة المسلحة.</div></li>
+                        <li><i class="fa-solid fa-chevron-left"></i> <div><strong>قطاع الإسعاف (EMS):</strong> طاقم الإسعاف خط أحمر؛ يمنع خطفهم أو الاعتداء عليهم أثناء تأدية واجبهم الإنساني.</div></li>
+                    </ul>
+                </div>
+
+                <!-- 3. القوانين العامة -->
+                <div class="rule-group">
+                    <h4><i class="fa-solid fa-globe"></i> ثالثاً: القوانين العامة (Basic Rules)</h4>
+                    <ul class="rules-list">
+                        <li><i class="fa-solid fa-chevron-left"></i> <div><strong>الاحترام المتبادل:</strong> يمنع التلفظ بألفاظ خارجة أو عنصرية، والالتزام بقواعد الخوف على الحياة (Fear RP).</div></li>
+                        <li><i class="fa-solid fa-chevron-left"></i> <div><strong>RDM & VDM:</strong> يحظر تماماً القتل العشوائي أو الصدم المتعمد للمركبات بدون سيناريو مسبق.</div></li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>كافة الحقوق محفوظة لسيرفر كارتل لايف &copy; 2026 | بإدارة المؤسس <span style="color:var(--primary-gold);">Abo M7md</span></p>
+    </footer>
+
+    <!-- كارت صاحب السيرفر (مثبت في أقصى اليمين بالأسفل تماماً) -->
+    <div id="ownerBadgeFooter">
+        <img src="https://i.postimg.cc/63j2hN6X/IMG-4480.jpg" alt="Abo M7md">
+        <div class="owner-info">
+            <h5>مالك السيرفر</h5>
+            <h4>Abo M7md</h4>
+        </div>
+    </div>
+
+    <!-- زر العودة للأعلى -->
+    <button id="scrollTopBtn" onclick="scrollToTop()"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <!-- سكربتات التفاعل (جافاسكربت) -->
+    <script>
+        // إخفاء شاشة التحميل
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                let loader = document.getElementById('loader');
+                loader.style.opacity = '0';
+                loader.style.visibility = 'hidden';
+            }, 800);
+        });
+
+        // وظيفة نسخ أيبي السيرفر مع إظهار إشعار منبثق
+        function copyServerIP() {
+            const serverIP = "connect play.cartelliferp.com";
+            navigator.clipboard.writeText(serverIP).then(() => {
+                let toast = document.getElementById('copyToast');
+                toast.className = "show";
+                setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+            });
+        }
+
+        // وظيفة إظهار وإخفاء الرسالة الطويلة للقوانين
+        function toggleMessage() {
+            let content = document.getElementById('fullMessage');
+            let btn = document.getElementById('toggleMsgBtn');
+            
+            if (content.classList.contains('show')) {
+                content.classList.remove('show');
+                btn.innerHTML = `<i class="fa-solid fa-book-open" id="btnIcon"></i> قراءة القوانين الكاملة`;
+            } else {
+                content.classList.add('show');
+                btn.innerHTML = `<i class="fa-solid fa-eye-slash" id="btnIcon"></i> إخفاء القوانين`;
+            }
+        }
+
+        // نافذة محادثة الذكاء الاصطناعي
+        function toggleAIChat() {
+            let box = document.getElementById('aiChatBox');
+            box.classList.toggle('open');
+        }
+
+        function handleAIPress(e) {
+            if (e.key === 'Enter') {
+                sendAIMessage();
+            }
+        }
+
+        function sendAIMessage() {
+            let input = document.getElementById('aiInput');
+            let text = input.value.trim();
+            if(!text) return;
+
+            let msgContainer = document.getElementById('aiMessages');
+            msgContainer.innerHTML += `<div class="ai-msg user">${text}</div>`;
+            input.value = '';
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+
+            setTimeout(() => {
+                let reply = getSmartReply(text);
+                msgContainer.innerHTML += `<div class="ai-msg bot">${reply}</div>`;
+                msgContainer.scrollTop = msgContainer.scrollHeight;
+            }, 500);
+        }
+
+        function getSmartReply(q) {
+            q = q.toLowerCase();
+            if (q.includes('من مالك') || q.includes('صاحب') || q.includes('مؤسس') || q.includes('المالك')) {
+                return "مؤسس ومالك سيرفر كارتل لايف هو القدير Abo M7md، ومقره مثبت في أسفل يمين الشاشة!";
+            } else if (q.includes('تقديم') || q.includes('توظيف') || q.includes('وظيفة')) {
+                return "يمكنك التقديم والانضمام لأي عصابة أو قطاع حكومي بالضغط على زر (الانتقال إلى التوظيف) أسفل بطاقة العصابة في قسم العصابات والمنظمات.";
+            } else if (q.includes('قصة') || q.includes('عن السيرفر')) {
+                return "قصة السيرفر تتمحور حول إمبراطورية كارتل لايف التي أسسها Abo M7md لتصبح ساحة للصراع وفرض النفوذ والسيطرة.";
+            } else if (q.includes('قاعة') || q.includes('hof') || q.includes('أساطير')) {
+                return "قسم Hall of Fame يضم أبرز الشخصيات التي صنعت تاريخ السيرفر مثل Abo M7md وشخصيات أخرى بارزة.";
+            } else if (q.includes('عصابات') || q.includes('منظمات')) {
+                return "تضم المدينة منظمات قوية مثل كارتل Sinaloa وعصابة The Syndicate بالإضافة لقطاع وزارة الداخلية.";
+            } else if (q.includes('متجر') || q.includes('شراء') || q.includes('باكج')) {
+                return "يمكنك زيارة المتجر في الموقع وتحديد حزمتك المفضلة ليتم تحويلك لدیسکورد السيرفر وإتمام الشراء.";
+            } else if (q.includes('قانون') || q.includes('قوانين') || q.includes('دستور')) {
+                return "جميع قوانين السيرفر مشروحة بالتفصيل في قسم (قوانين السيرفر) في الصفحة الرئيسية.";
+            } else {
+                return `سؤالك عن "${q}" مهم جداً. راجع الأقسام المتاحة في الموقع أو تواصل معنا عبر الديسكورد الرسمي!`;
+            }
+        }
+
+        // تأثير الظهور عند التمرير
+        function reveal() {
+            var reveals = document.querySelectorAll('.reveal');
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add('active');
+                }
+            }
+        }
+        window.addEventListener('scroll', reveal);
+        reveal();
+
+        // زر العودة للأعلى
+        let mybutton = document.getElementById("scrollTopBtn");
+        window.onscroll = function() { scrollFunction() };
+        function scrollFunction() {
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                mybutton.style.display = "flex";
+            } else {
+                mybutton.style.display = "none";
+            }
+        }
+        function scrollToTop() {
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+    </script>
+</body>
+</html>
